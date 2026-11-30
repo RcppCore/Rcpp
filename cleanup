@@ -32,7 +32,8 @@ rm -f confdefs.h config.log config.status \
 rm -rf	autom4te.cache inst/lib/ inst/doc/man/ inst/doc/html/ inst/doc/latex/ \
         inst/doc/auto inst/bib/auto inst/doc/Rcpp-*/auto/ src-* vignettes/auto \
         inst/tinytest/testRcppAttributePackage/inst \
-        inst/tinytest/testRcppAttributePackage/R
+        inst/tinytest/testRcppAttributePackage/R \
+        inst/tinytest/testRcppAttributePackage/src/RcppExports.cpp
 
 find . -name \*~ -exec rm {} \;
 find . -name \*.flc -exec rm {} \;

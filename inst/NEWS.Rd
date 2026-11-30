@@ -3,7 +3,7 @@
 \newcommand{\ghpr}{\href{https://github.com/RcppCore/Rcpp/pull/#1}{##1}}
 \newcommand{\ghit}{\href{https://github.com/RcppCore/Rcpp/issues/#1}{##1}}
 
-\section{Changes in Rcpp release version 1.1.2.4 [github] (2026-09-22)}{
+\section{Changes in Rcpp release version 1.1.2.9 [github] (2026-11-30)}{
   \itemize{
     \item Changes in Rcpp API:
     \itemize{
@@ -49,6 +49,33 @@
       packages such as \pkg{rust} and \pkg{revdbayes} exchange Rcpp
       objects across shared libraries (Kevin in \ghpr{1511} closing
       \ghit{1510})
+      \item Module namespace load time is much improved by relying more on S4
+      semantics rather than reference classes (Michael Sumner in \ghpr{1515}
+      and \ghpr{1516} addressing \ghit{1514})
+      \item A large battery of Modules improvement has been applied by Kevin:
+      \itemize{
+        \item \code{finalize()} is a no-op for never constructed objects (\ghpr{1518})
+        \item \code{*this} is returned from \code{property} overload
+        (\ghpr{1520} fixing \ghit{1519})
+        \item Module and internal function arity is checked before invocation
+        (\ghpr{1522} fixing \ghit{1521})
+        \item Module objects are validated before conversion to C++ classes
+        (\ghpr{1524} fixing \ghit{1523})
+        \item Exceptions during modules initializations are turned into R errors
+        (\ghpr{1526} fixing \ghit{1525})
+        \item Module bodies are only run once per DLL
+        (\ghpr{1528} fixing \ghit{1527})
+        \item Special module methods are counted once per name for completion
+        (\ghpr{1530} fixing \ghit{1529})
+        \item Returned modules object are wrapped as the class of the
+        library that returns them (\ghpr{1532} fixing C++ parts of \ghit{1531})
+        \item Ownership of objects returned from R modules is documented
+        (\ghpr{1534} fixing \ghit{1533})
+      }
+      \item A Clang-specific unused parameter warning in uninstantiated
+      templates is now avoided (David Seifert in \ghpr{1536})
+      \item An ambiguous (to Clang on Apple) \code{const_string_proxy}
+      comparison now works (Simon Urbanek in \ghpr{1538} fixing \ghit{1537})
     }
     \item Changes in Rcpp Documentation:
     \itemize{
@@ -61,6 +88,8 @@
     \itemize{
       \item A new CI job checks with flag \code{-Werror} and ensure this not
       cause failures (Iñaki in \ghpr{1501})
+      \item The macOS 14 CI runner has been retired as GitHub retired those
+      (Dirk in \ghpr{1535})
     }
   }
 }
