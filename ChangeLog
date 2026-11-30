@@ -1,3 +1,9 @@
+2026-11-29  Simon Urbanek  <simon.urbanek@R-project.org>
+
+	* inst/include/Rcpp/vector/const_string_proxy.h: Declare operator==
+	and operator!= as const to fix ambiguities failing to compile with
+	Apple clang (#1537)
+
 2026-11-27  David Seifert  <soap@gentoo.org>
 
 	* inst/include/Rcpp/internal/wrap.h: Comment out parameter to avoid
