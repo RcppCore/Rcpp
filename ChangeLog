@@ -1,3 +1,8 @@
+2026-11-30  Dirk Eddelbuettel  <edd@debian.org>
+
+	* DESCRIPTION (Version, Date): Roll micro version and date
+	* inst/include/Rcpp/config.h: Idem
+
 2026-11-29  Simon Urbanek  <simon.urbanek@R-project.org>
 
 	* inst/include/Rcpp/vector/const_string_proxy.h: Declare operator==
