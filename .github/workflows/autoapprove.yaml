@@ -1,0 +1,25 @@
+# Once a PR has been approved by one member of the organization, a second
+# approving review will automatically be added 24 hours later.  This allows time
+# for other maintainers to take a look.
+#
+# Borrowed with love from 'auto-approve.yml' in the mlpack repo.
+
+name: approval_timer
+on:
+  schedule:
+   # Run roughly every two hours.
+   - cron: "15 */2 * * *"
+
+jobs:
+  auto-approve:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+
+    steps:
+     - name: Auto-approve PRs
+       uses: rcurtin/actions/auto-approve@v1
+       with:
+         repo-token: ${{ secrets.GITHUB_TOKEN }}
+         approval-message:
+           'Second approval provided automatically after 24 hours.'

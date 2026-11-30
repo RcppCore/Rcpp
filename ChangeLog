@@ -3,6 +3,9 @@
 	* DESCRIPTION (Version, Date): Roll micro version and date
 	* inst/include/Rcpp/config.h: Idem
 
+	* .github/workflows/autoapprove.yaml: Add 24 hour approval timer
+	action, borrowed from similar mlpack/mlpack action
+
 2026-11-29  Simon Urbanek  <simon.urbanek@R-project.org>
 
 	* inst/include/Rcpp/vector/const_string_proxy.h: Declare operator==
