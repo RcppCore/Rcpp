@@ -6,9 +6,13 @@
 
 name: approval_timer
 on:
+  workflow_dispatch:
   schedule:
-   # Run roughly every two hours.
-   - cron: "15 */2 * * *"
+    # Run every six hours.
+    - cron: "15 */6 * * *"
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
   auto-approve:
@@ -17,9 +21,9 @@ jobs:
       pull-requests: write
 
     steps:
-     - name: Auto-approve PRs
-       uses: rcurtin/actions/auto-approve@v1
-       with:
-         repo-token: ${{ secrets.GITHUB_TOKEN }}
-         approval-message:
-           'Second approval provided automatically after 24 hours.'
+      - name: Auto-approve PRs
+        uses: rcurtin/actions/auto-approve@v1
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          approval-message:
+            'Additional approval provided automatically after 24 hours.'
