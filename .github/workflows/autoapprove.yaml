@@ -22,7 +22,7 @@ jobs:
 
     steps:
       - name: Auto-approve PRs
-        uses: rcurtin/actions/auto-approve@v1
+        uses: rcurtin/actions/auto-approve@main
         with:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
           approval-message:
