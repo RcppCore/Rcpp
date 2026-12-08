@@ -8,11 +8,8 @@ name: approval_timer
 on:
   workflow_dispatch:
   schedule:
-    # Run every six hours.
-    - cron: "15 */6 * * *"
-
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    # Run every six hours
+    - cron: "35 */6 * * *"
 
 jobs:
   auto-approve:
