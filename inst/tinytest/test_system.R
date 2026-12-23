@@ -39,7 +39,9 @@ expect_true(length(Rcpp:::RcppCapabilities()) >= 13, info = "RcppCapabilities()"
 ## that registration creates in the namespace (#1539)
 dll <- getLoadedDLLs()[["Rcpp"]]
 expect_false(dll[["dynamicLookup"]], info = "no dynamic symbol lookup in Rcpp")
-expect_true(dll[["forceSymbols"]], info = "native symbols are forced in Rcpp")
+## older versions of R do not report this setting, the error below covers them
+if ("forceSymbols" %in% names(dll))
+    expect_true(dll[["forceSymbols"]], info = "native symbols are forced in Rcpp")
 expect_error(.Call("getRcppVersionStrings", PACKAGE = "Rcpp"), info = "no lookup by name")
 expect_true(getRcppVersion(devel = TRUE) >= getRcppVersion(), info = "lookup by symbol")
 
