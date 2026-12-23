@@ -63,7 +63,7 @@ static R_CallMethodDef callEntries[]  = {
     CALLDEF(sourceCppContext,5),
     // not CALLDEF: useDynLib(.registration = TRUE) binds each routine to a
     // variable of its registered name, and the R function already has this one
-    {"rcpp_compileAttributes", (DL_FUNC) (RCPP_FUNC) &compileAttributes, 9},
+    {"rcpp_compileAttributes", (DL_FUNC) (RCPP_FUNC) &compileAttributes, 10},
 
     {NULL, NULL, 0}
 };

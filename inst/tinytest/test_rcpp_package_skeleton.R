@@ -126,6 +126,16 @@ checkTrue(file.exists( file.path(src_path, "rcpp_hello_world.h")),
           "rcpp_hello_world.h was created")
 checkTrue(file.exists( file.path(R_path, "rcpp_hello_world.R")),
           "rcpp_hello_world.R was created" )
+expect_true(any(grepl("R_forceSymbols(dll, TRUE);", readLines(file.path(src_path, "init.c")), fixed = TRUE)),
+            info = "init.c forces native symbols")
+## the native routine and the R function used to have the same name (#1539)
+unloadNamespace("foo")                  # from the first package built above
+templib <- file.path(path, "templibNoAttributes")
+dir.create(templib)
+install.packages(pkg_path, templib, repos = NULL, type = "source", INSTALL_opts = "--no-docs")
+expect_silent(ns <- loadNamespace("foo", lib.loc = templib), info = "no clash of symbol names")
+expect_equal(ns$rcpp_hello_world(), list(c("foo", "bar"), c(0, 1)), info = "routine is called by symbol")
+unloadNamespace("foo")
 on.exit( unlink(pkg_path, recursive=TRUE) )
 
 #    test.Rcpp.package.skeleton.Module <- function() {

@@ -204,7 +204,11 @@ Module <- function( module, PACKAGE = methods::getPackageName(where), where = to
     if(identical(xp, .badModulePointer)) {
         if(mustStart) {
             name <- sprintf( "_rcpp_module_boot_%s", moduleName )
-            symbol <- tryCatch(getNativeSymbolInfo( name, PACKAGE ),
+            ## use the DLL itself as R does not look into it by name if it calls
+            ## R_forceSymbols(); as in R the one loaded last has precedence
+            dll <- if (is.character(PACKAGE))
+                Find(function(dll) dll[["name"]] == PACKAGE, getLoadedDLLs(), right = TRUE)
+            symbol <- tryCatch(getNativeSymbolInfo( name, if (is.null(dll)) PACKAGE else dll ),
                                error = function(e)e)
             if(inherits(symbol, "error"))
                 stop(gettextf("Failed to initialize module pointer: %s",
