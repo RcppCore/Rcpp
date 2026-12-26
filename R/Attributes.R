@@ -411,7 +411,8 @@ areMacrosDefined <- function(names,
 
 # Scan the source files within a package for attributes and generate code
 # based on the attributes.
-compileAttributes <- function(pkgdir = ".", verbose = getOption("verbose")) {
+compileAttributes <- function(pkgdir = ".", verbose = getOption("verbose"),
+                              forceSymbols = getOption("rcpp.forceSymbols", NA)) {
 
     # verify this is a package and read the DESCRIPTION to get it's name
     pkgdir <- normalizePath(pkgdir, winslash = "/")
@@ -432,6 +433,14 @@ compileAttributes <- function(pkgdir = ".", verbose = getOption("verbose")) {
         stop("pkgdir must refer to the directory containing an R package")
     pkgNamespace <- readLines(namespaceFile, warn = FALSE)
     registration <- any(grepl("^\\s*useDynLib.*\\.registration\\s*=\\s*TRUE.*$", pkgNamespace))
+
+    # without it the generated R code has no symbol objects and calls by name
+    if (!registration) {
+        if (isTRUE(forceSymbols))
+            warning("ignoring 'forceSymbols = TRUE' as NAMESPACE does not have ",
+                    "'useDynLib(", pkgname, ", .registration = TRUE)'")
+        forceSymbols <- FALSE
+    }
 
     # determine source directory
     srcDir <- file.path(pkgdir, "src")
@@ -490,8 +499,8 @@ compileAttributes <- function(pkgdir = ".", verbose = getOption("verbose")) {
 
     # generate exports
     invisible(.Call(rcpp_compileAttributes,
-                    pkgdir, pkgname, depends, registration, cppFiles, cppFileBasenames,
-                    includes, verbose, .Platform))
+                    pkgdir, pkgname, depends, registration, as.logical(forceSymbols),
+                    cppFiles, cppFileBasenames, includes, verbose, .Platform))
 }
 
 # setup plugins environment
@@ -1294,22 +1303,10 @@ sourceCppFunction <- function(func, isVoid, dll, symbol) {
     pkgdir <- dirname(dirname(targetFile))
 
     # get the generated code from R
-    con <- textConnection(object = NULL, open = "w")
-    on.exit(close(con), add = TRUE)
-    tools::package_native_routine_registration_skeleton(
-        dir = pkgdir,
-        con = con,
-        character_only = FALSE
-    )
-    code <- textConnectionValue(con)
+    code <- .registrationSkeleton(pkgdir, character_only = FALSE)
 
     # look for lines containing call entries
-    matches <- regexec('^\\s+\\{"([^"]+)",.*$', code)
-    matches <- regmatches(code, matches)
-    matches <- Filter(x = matches, function(x) {
-        length(x) > 0											# #nocov start
-    })
-    for (match in matches) {
+    for (match in .registrationEntries(code)) {					# #nocov start
         routine <- match[[2]]
         if (!routine %in% routines) {
             declaration <- grep(sprintf("^extern .* %s\\(.*$", routine), code,
@@ -1326,4 +1323,69 @@ sourceCppFunction <- function(func, isVoid, dll, symbol) {
     # return extra declaratiosn and call entries
     list(declarations = declarations,
          call_entries = call_entries)
+}
+
+# The C code R generates to register the native routines called in a package,
+# either all of them or only the ones called by name, as in .Call("routine")
+.registrationSkeleton <- function(pkgdir, character_only) {
+
+    con <- textConnection(object = NULL, open = "w")
+    on.exit(close(con), add = TRUE)
+    tools::package_native_routine_registration_skeleton(
+        dir = pkgdir,
+        con = con,
+        character_only = character_only
+    )
+
+    textConnectionValue(con)
+}
+
+# The lines registering a routine in that code, as pairs of line and routine
+.registrationEntries <- function(code) {
+    matches <- regmatches(code, regexec('^\\s+\\{"([^"]+)",.*$', code))
+    Filter(length, matches)
+}
+
+# Does the package require this version of Rcpp when it is loaded? LinkingTo
+# does not count as it only matters when the package is installed from source.
+.requiresRcppVersion <- function(pkgdir, version) {
+
+    pkgDesc <- read.dcf(file.path(pkgdir, "DESCRIPTION"))[1,]
+    depends <- c(.readPkgDescField(pkgDesc, "Depends", character()),
+                 .readPkgDescField(pkgDesc, "Imports", character()))
+    depends <- unlist(strsplit(as.character(depends), ","))
+
+    pattern <- "^\\s*Rcpp\\s*\\(\\s*(>=|>|==)\\s*([0-9.-]+)\\s*\\)\\s*$"
+    versions <- sub(pattern, "\\2", grep(pattern, depends, value = TRUE))
+    any(package_version(versions) >= version)
+}
+
+# Can the package call R_forceSymbols(dll, TRUE)? R then no longer finds its
+# native routines by name, so if anything relies on that say what and return
+# FALSE. This has to err on the side of not breaking a package, as build tools
+# such as pkgbuild and rstantools call compileAttributes() for their users.
+.canForceSymbols <- function(pkgdir, hasModules) {
+
+    # tools has a message if there are no such calls
+    code <- suppressMessages(.registrationSkeleton(pkgdir, character_only = TRUE))
+    routines <- unique(vapply(.registrationEntries(code), `[[`, "", 2L))
+
+    reasons <- character()
+    if (length(routines))
+        reasons <- c(reasons, paste0(
+            "R code calls these native routines by name: ",
+            paste0("\"", routines, "\"", collapse = ", "),
+            "; use .Call(routine, ...) instead of .Call(\"routine\", ...)"))
+
+    # before this version Module() looked up the module by name
+    if (hasModules && !.requiresRcppVersion(pkgdir, "1.1.3"))
+        reasons <- c(reasons, paste(
+            "Rcpp modules need a recent version of Rcpp to be loaded;",
+            "use 'Imports: Rcpp (>= 1.1.3)' in DESCRIPTION"))
+
+    if (length(reasons))
+        message("Not adding a call to R_forceSymbols(), see ?compileAttributes:\n",
+                paste0(unlist(lapply(reasons, strwrap, initial = "* ", prefix = "  ")), collapse = "\n"))
+
+    length(reasons) == 0L
 }

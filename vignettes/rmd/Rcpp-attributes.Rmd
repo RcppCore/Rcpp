@@ -687,9 +687,17 @@ RcppExport void R_init_pkgname(DllInfo *dll) {
     R_registerRoutines(dll, NULL, CallEntries,
                        NULL, NULL);
     R_useDynamicSymbols(dll, FALSE);
+    R_forceSymbols(dll, TRUE);
     my_package_init(dll);
 }
 ```
+
+The call to `R_forceSymbols()` means that native routines can only be called via
+the symbol objects created by `useDynLib(pkgname, .registration = TRUE)`, as in
+`.Call(routine, x)`, and not by name, as in `.Call("routine", x)`. It is left out
+if `compileAttributes()` finds that the package relies on calls by name. See the
+section 'Native Symbols' in `help(compileAttributes)` for details and for how to
+opt out.
 
 ## Types in Generated Code
 

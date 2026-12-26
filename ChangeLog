@@ -12,6 +12,35 @@
 	* inst/tinytest/test_system.R: Test the two settings, and that no R
 	code in the package names a native routine by string
 
+	* src/attributes.cpp (CppExportsGenerator): Generate a call to
+	R_forceSymbols() in the package init function, if requested or if the
+	package is found to support it (closes #1539)
+	(compileAttributes): Add argument
+	* src/internal.h: Update declaration
+	* src/rcpp_init.cpp: Update registration
+	* R/Attributes.R (compileAttributes): Add argument forceSymbols, with
+	option rcpp.forceSymbols as default, to control this
+	(.canForceSymbols, .requiresRcppVersion): New helper functions to see
+	if a package calls native routines by name, or has modules but can be
+	used with a version of Rcpp which looks these up by name
+	(.registrationSkeleton, .registrationEntries): New helper functions
+	taken from .extraRoutineRegistrations
+	* R/Module.R (Module): Look up the module via the DLL object and not
+	the package name, which fails after R_forceSymbols()
+	* R/Rcpp.package.skeleton.R (Rcpp.package.skeleton): Also call
+	R_forceSymbols() in init.c when attributes are not used
+	* inst/skeleton/rcpp_hello_world.R: Call native routine by symbol
+	* inst/skeleton/rcpp_hello_world.cpp: Rename native routine, as it had
+	the name of the R function and so did not get a symbol object
+	* inst/skeleton/rcpp_hello_world.h: Idem
+	* man/compileAttributes.Rd: Document argument and behavior
+	* vignettes/rmd/Rcpp-attributes.Rmd: Update generated code example
+	* inst/tinytest/test_force_symbols.R: New tests
+	* inst/tinytest/test_rcpp_package_skeleton.R: Test package created
+	without attributes
+	* inst/tinytest/testRcppInterfaceExporter/src/RcppExports.cpp:
+	Regenerated
+
 2026-11-30  Dirk Eddelbuettel  <edd@debian.org>
 
 	* DESCRIPTION (Version, Date): Roll micro version and date

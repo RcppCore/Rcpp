@@ -689,6 +689,7 @@ namespace attributes {
     public:
         explicit CppExportsGenerator(const std::string& packageDir,
                                      const std::string& package,
+                                     int forceSymbols,
                                      const std::string& fileSep);
 
         virtual void writeBegin() {};
@@ -715,6 +716,11 @@ namespace attributes {
 
         // for generating module native routine registration
         std::vector<std::string> modules_;
+
+        // for generating the call to R_forceSymbols (NA_LOGICAL to only do so
+        // if the package is known to support it)
+        std::string packageDir_;
+        int forceSymbols_;
     };
 
     // Class which manages generating PackageName_RcppExports.h header file
@@ -1947,11 +1953,14 @@ namespace attributes {
 
     CppExportsGenerator::CppExportsGenerator(const std::string& packageDir,
                                              const std::string& package,
+                                             int forceSymbols,
                                              const std::string& fileSep)
         : ExportsGenerator(
             packageDir + fileSep + "src" +  fileSep + "RcppExports.cpp",
             package,
-            "//")
+            "//"),
+          packageDir_(packageDir),
+          forceSymbols_(forceSymbols)
     {
     }
 
@@ -2115,6 +2124,13 @@ namespace attributes {
 
             ostr() << std::endl;
 
+            // see if native routines can be restricted to use via symbol objects
+            bool forceSymbols = forceSymbols_ == TRUE;
+            if (forceSymbols_ == NA_LOGICAL) {
+                Rcpp::Function canForceSymbols = Environment::namespace_env("Rcpp")[".canForceSymbols"];
+                forceSymbols = Rcpp::as<bool>(canForceSymbols(packageDir_, !modules_.empty()));
+            }
+
             // write prototypes for init functions
             for (std::size_t i = 0; i<initFunctions_.size(); i++) {
                 const Function& function = initFunctions_[i].function();
@@ -2125,7 +2141,9 @@ namespace attributes {
             ostr() << "RcppExport void R_init_" << packageCpp() << "(DllInfo *dll) {" << std::endl;
             ostr() << "    R_registerRoutines(dll, NULL, CallEntries, NULL, NULL);" << std::endl;
             ostr() << "    R_useDynamicSymbols(dll, FALSE);" << std::endl;
-            // call init functions
+            if (forceSymbols)
+                ostr() << "    R_forceSymbols(dll, TRUE);" << std::endl;
+            // call init functions (last, so that they can change these settings)
             for (std::size_t i = 0; i<initFunctions_.size(); i++) {
                 const Function& function = initFunctions_[i].function();
                 ostr() << "    " << function.name() << "(dll);" << std::endl;
@@ -3619,6 +3637,7 @@ RcppExport SEXP compileAttributes(SEXP sPackageDir,
                                   SEXP sPackageName,
                                   SEXP sDepends,
                                   SEXP sRegistration,
+                                  SEXP sForceSymbols,
                                   SEXP sCppFiles,
                                   SEXP sCppFileBasenames,
                                   SEXP sIncludes,
@@ -3637,6 +3656,7 @@ BEGIN_RCPP
     }
 
     bool registration = Rcpp::as<bool>(sRegistration);
+    int forceSymbols = Rcpp::as<int>(sForceSymbols);
 
     std::vector<std::string> cppFiles =
                     Rcpp::as<std::vector<std::string> >(sCppFiles);
@@ -3650,7 +3670,7 @@ BEGIN_RCPP
 
     // initialize generators
     ExportsGenerators generators;
-    generators.add(new CppExportsGenerator(packageDir, packageName, fileSep));
+    generators.add(new CppExportsGenerator(packageDir, packageName, forceSymbols, fileSep));
     generators.add(new RExportsGenerator(packageDir, packageName, registration, fileSep));
 
     // catch file exists exception if the include file already exists

@@ -198,9 +198,14 @@ Rcpp.package.skeleton <- function(name = "anRpackage", list = character(),
     # generate native routines if we aren't using attributes (which already generate
     # them automatically) and we have at least R 3.4
     if (!attributes) {
-        con <- file(file.path(src, "init.c"), "wt")
-        tools::package_native_routine_registration_skeleton(root, con=con)
-        close(con)
+        init <- .registrationSkeleton(root, character_only = FALSE)
+        forceSymbols <- getOption("rcpp.forceSymbols", NA)
+        if (is.na(forceSymbols))
+            forceSymbols <- .canForceSymbols(root, isTRUE(module))
+        if (forceSymbols && !any(grepl("R_forceSymbols", init, fixed = TRUE)))
+            init <- sub("^(\\s*)(R_useDynamicSymbols\\(dll, FALSE\\);)",
+                        "\\1\\2\n\\1R_forceSymbols(dll, TRUE);", init)
+        writeLines(init, file.path(src, "init.c"))
         message(" >> created init.c for package registration")
     }
 

@@ -1,5 +1,5 @@
 
 rcpp_hello_world <- function() {
-    .Call("rcpp_hello_world", PACKAGE = "@PKG@")
+    .Call(`_rcpp_hello_world`)
 }
 

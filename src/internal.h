@@ -30,7 +30,7 @@
 #define CALLFUN_3(name) SEXP name(SEXP,SEXP,SEXP)
 #define CALLFUN_4(name) SEXP name(SEXP,SEXP,SEXP,SEXP)
 #define CALLFUN_5(name) SEXP name(SEXP,SEXP,SEXP,SEXP,SEXP)
-#define CALLFUN_9(name) SEXP name(SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP)
+#define CALLFUN_10(name) SEXP name(SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP)
 #define EXTFUN(name) SEXP name(SEXP)
 
 // this file contains declarations of functions that are not
@@ -133,7 +133,7 @@ CALLFUN_0(getRcppVersionStrings);
 
 extern "C" {
 CALLFUN_5(sourceCppContext);
-CALLFUN_9(compileAttributes);
+CALLFUN_10(compileAttributes);
 }
 
 /* .External functions */
@@ -153,6 +153,6 @@ void init_Rcpp_routines(DllInfo*);
 #undef CALLFUN_3
 #undef CALLFUN_4
 #undef CALLFUN_5
-#undef CALLFUN_9
+#undef CALLFUN_10
 
 #endif
