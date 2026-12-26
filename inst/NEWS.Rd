@@ -3,7 +3,7 @@
 \newcommand{\ghpr}{\href{https://github.com/RcppCore/Rcpp/pull/#1}{##1}}
 \newcommand{\ghit}{\href{https://github.com/RcppCore/Rcpp/issues/#1}{##1}}
 
-\section{Changes in Rcpp release version 1.1.2.9 [github] (2026-11-30)}{
+\section{Changes in Rcpp release version 1.1.2.10 [github] (2026-12-26)}{
   \itemize{
     \item Changes in Rcpp API:
     \itemize{
@@ -76,6 +76,11 @@
       templates is now avoided (David Seifert in \ghpr{1536})
       \item An ambiguous (to Clang on Apple) \code{const_string_proxy}
       comparison now works (Simon Urbanek in \ghpr{1538} fixing \ghit{1537})
+      \item Dynamic lookup is disabled for symbols in this package and
+      symbols are forced (Kevin \ghpr{1541} closing half of \ghit{1540})
+      \item \code{compileAttributes} now forces symbols in the \code{init
+      } funtion (though there are overrides) (Kevin in \ghpr{1542} closing
+      other half of \ghit{1540})
     }
     \item Changes in Rcpp Documentation:
     \itemize{
