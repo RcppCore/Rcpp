@@ -77,7 +77,7 @@ sourceCpp <- function(file = "",
     }
 
     # get the context (does code generation as necessary)
-    context <- .Call("sourceCppContext", PACKAGE="Rcpp",
+    context <- .Call(sourceCppContext,
                      file, code, rebuild, cacheDir, .Platform)
 
     # perform a build if necessary
@@ -489,7 +489,7 @@ compileAttributes <- function(pkgdir = ".", verbose = getOption("verbose")) {
         includes <- c(paste0("#include \"", pkgHeader ,"\""), includes)		# #nocov
 
     # generate exports
-    invisible(.Call("compileAttributes", PACKAGE="Rcpp",
+    invisible(.Call(rcpp_compileAttributes,
                     pkgdir, pkgname, depends, registration, cppFiles, cppFileBasenames,
                     includes, verbose, .Platform))
 }

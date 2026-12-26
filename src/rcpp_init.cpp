@@ -59,6 +59,12 @@ static R_CallMethodDef callEntries[]  = {
     CALLDEF(rcpp_can_use_cxx11,0),
 
     CALLDEF(getRcppVersionStrings,0),
+
+    CALLDEF(sourceCppContext,5),
+    // not CALLDEF: useDynLib(.registration = TRUE) binds each routine to a
+    // variable of its registered name, and the R function already has this one
+    {"rcpp_compileAttributes", (DL_FUNC) (RCPP_FUNC) &compileAttributes, 9},
+
     {NULL, NULL, 0}
 };
 
@@ -139,11 +145,13 @@ extern "C" void R_init_Rcpp(DllInfo* dllinfo) {
 
     registerFunctions();        				// call wrapper to register export symbols
 
-    R_useDynamicSymbols(dllinfo, FALSE);		// set up symbol symbol lookup (cf R 3.4.0)
-
     init_Rcpp_cache();          				// init the cache
 
     Rcpp::Rcpp_precious_init();
 
     init_Rcpp_routines(dllinfo);				// init routines
+
+    // these must follow R_registerRoutines() which resets both settings
+    R_useDynamicSymbols(dllinfo, FALSE);		// only registered routines can be found
+    R_forceSymbols(dllinfo, TRUE);				// and only via R objects, not by name
 }
